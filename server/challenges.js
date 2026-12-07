@@ -1,10 +1,10 @@
 export const challenges = [
   {
-    title: 'The optical witness', field: 'Optical forensics', level: 'Introductory',
-    summary: 'Recover an event marker from a status LED capture.',
-    brief: 'A controller log is incomplete, but a photodiode recorded its diagnostic LED. Each pair of samples encodes one bit. Read each byte from its most significant bit.',
-    evidence: 'Rising pair LH = 1    Falling pair HL = 0\n\nHL LH HL HL LH LH HL HL\nHL LH HL HL LH LH LH LH\nHL LH HL HL HL LH LH LH',
-    question: 'Which three-letter ASCII event marker did the LED transmit?', hint: 'The first byte is 01001100. Convert each byte to an ASCII character.'
+    title: 'Through these doors', field: 'OSINT', level: 'Intermediate',
+    summary: 'Investigate an archival photograph and a short clue.',
+    photo: '/api/cases/01/photo',
+    photoAlt: 'An old color photograph of a man in a red jacket carrying a suitcase next to double doors. The sign above the doors reads “To Penn Station and all subway trains.”',
+    question: 'Not every journey through these doors ended at a station. One ended an era of invention.'
   },
   {
     title: 'A frame out of time', field: 'Protocol integrity', level: 'Introductory',

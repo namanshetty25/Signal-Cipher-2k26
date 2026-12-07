@@ -21,7 +21,7 @@ function renderStages(solved) {
 
 function renderSolution(review, saved) {
   const result = $('#result');
-  result.textContent = (saved ? 'Solved. ' : 'Correct. Progress saved. ') + review.explanation;
+  result.textContent = (saved ? 'Solved.' : 'Correct. Progress saved.') + (review.explanation ? ' ' + review.explanation : '');
   for (const source of review.sources ?? []) {
     const link = document.createElement('a');
     link.href = source.url;
@@ -77,9 +77,15 @@ async function loadStage() {
   $('#category').textContent = 'CHALLENGE ' + number(stage) + ' / ' + challenge.field;
   $('#case-title').textContent = challenge.title;
   for (const key of ['brief', 'evidence', 'question', 'hint']) $('#' + key).textContent = challenge[key] ?? '';
+  $('#brief').hidden = !challenge.brief;
   $('#evidence').hidden = !challenge.evidence;
+  $('#challenge-hint').hidden = !challenge.hint;
   if (challenge.photo) {
     const photo = $('#case-photo');
+    if (!challenge.brief) {
+      photo.before($('#question'));
+      photo.classList.add('clue-photo');
+    }
     photo.href = challenge.photo;
     const image = photo.querySelector('img');
     image.src = challenge.photo;
@@ -97,7 +103,7 @@ async function loadStage() {
   $('#challenge').hidden = false;
   status.hidden = true;
   if (review) renderSolution(review, true);
-  if (archivedSolve) $('#result').textContent = 'Your previous solve still counts. Submit the new flag to review this version.';
+  if (archivedSolve) $('#result').textContent = 'Your previous solve still counts. Submit the new answer to solve this version.';
 }
 
 $('#answer-form').addEventListener('submit', async event => {
@@ -110,7 +116,9 @@ $('#answer-form').addEventListener('submit', async event => {
     if (!ok) $('#result').textContent = data.error;
     else if (!data.correct) {
       renderScore(data.score);
-      $('#result').textContent = 'Check the evidence and try again. A hint is available above.';
+      $('#result').textContent = $('#challenge-hint').hidden
+        ? 'Check the evidence and try again.'
+        : 'Check the evidence and try again. A hint is available above.';
     }
     else {
       renderStages(data.solved);

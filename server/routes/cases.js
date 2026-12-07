@@ -8,7 +8,7 @@ import { readSolutions } from '../solutions.js';
 import { createToneCapture } from '../tone-capture.js';
 import { challengePoints, challengeScore, recordAttempt } from '../scoring.js';
 
-const revisedCases = new Set([2, 4, 5]);
+const revisedCases = new Set([0, 2, 4, 5]);
 const revisionBit = index => revisedCases.has(index) ? 1 << index : 0;
 
 export const caseVerifier = express.Router();
@@ -25,6 +25,10 @@ caseVerifier.post('/start', async (req, res) => {
   if (!readSolutions()) return res.status(503).json({ error: 'Challenge checking is temporarily unavailable.' });
   await req.teamStore.start(req.team.identity, Date.now());
   res.json({ success: true });
+});
+
+caseVerifier.get('/01/photo', (req, res) => {
+  res.sendFile(fileURLToPath(new URL('../case-01.png', import.meta.url)));
 });
 
 caseVerifier.get('/04/photo', (req, res) => {
@@ -84,7 +88,7 @@ caseVerifier.post('/verify', async (req, res) => {
   if (!solution) return res.status(503).json({ error: 'Challenge checking is temporarily unavailable.' });
   const [expected, explanation, sources] = solution;
   const normalized = answer.trim().toUpperCase().replace(/\s*\/\s*/g, '/').replace(/(\d),(?=\d{3}(?:\/|$))/g, '$1');
-  const correct = normalized === expected;
+  const correct = (index === 0 ? answer.trim() : normalized) === expected;
   const team = await recordAttempt(req.teamStore, req.team.identity, index, correct, receivedAt, revisionBit(index));
   if (!team) return res.status(503).json({ error: 'Your team has another submission in flight. Try again.' });
   const score = challengeScore(team, index);

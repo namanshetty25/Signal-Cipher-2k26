@@ -3,8 +3,8 @@ import { challenges } from './challenges.js';
 
 export function readSolutions() {
   try {
-    const raw = process.env.SIGNAL_SOLUTIONS_V2_JSON ||
-      (!process.env.VERCEL ? readFileSync(new URL('./data/solutions-v2.json', import.meta.url), 'utf8') : '');
+    const raw = process.env.SIGNAL_SOLUTIONS_V3_JSON ||
+      (!process.env.VERCEL ? readFileSync(new URL('./data/solutions-v3.json', import.meta.url), 'utf8') : '');
     const solutions = JSON.parse(raw);
     if (Array.isArray(solutions) && solutions.length === challenges.length &&
         solutions.every(entry => Array.isArray(entry) && typeof entry[0] === 'string' && entry[0] &&
