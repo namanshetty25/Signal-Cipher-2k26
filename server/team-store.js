@@ -32,6 +32,7 @@ function teamDb() {
     if (!columns.has('primary_email')) database.exec('ALTER TABLE teams ADD COLUMN primary_email TEXT');
     if (!columns.has('revision_mask')) database.exec('ALTER TABLE teams ADD COLUMN revision_mask INTEGER NOT NULL DEFAULT 0');
     if (!columns.has('score_state')) database.exec('ALTER TABLE teams ADD COLUMN score_state TEXT');
+    if (!columns.has('session_id')) database.exec('ALTER TABLE teams ADD COLUMN session_id TEXT');
     database.exec('CREATE UNIQUE INDEX IF NOT EXISTS event_team_email ON teams (primary_email)');
     database.exec('COMMIT');
   } catch (error) {
@@ -56,8 +57,12 @@ const sqliteStore = {
   findByEmail: email => teamDb().prepare('SELECT * FROM teams WHERE primary_email = ?').get(email),
   create(identity, name, hash, email) {
     return teamDb().prepare(
-      'INSERT OR IGNORE INTO teams (identity, name, password_hash, primary_email, started_at) VALUES (?, ?, ?, ?, ?)'
-    ).run(identity, name, hash, email, Date.now()).changes === 1;
+      'INSERT OR IGNORE INTO teams (identity, name, password_hash, primary_email, started_at, session_id) VALUES (?, ?, ?, ?, ?, ?)'
+    ).run(identity, name, hash, email, Date.now(), randomBytes(24).toString('hex')).changes === 1;
+  },
+  remove(id, sessionId) {
+    return teamDb().prepare('DELETE FROM teams WHERE id = ? AND session_id IS ?')
+      .run(id, sessionId).changes === 1;
   },
   addEmail(identity, email) {
     return teamDb().prepare('UPDATE OR IGNORE teams SET primary_email = ? WHERE identity = ? AND primary_email IS NULL')
@@ -70,12 +75,12 @@ const sqliteStore = {
   updateScore(team, changes) {
     return teamDb().prepare(`
       UPDATE teams SET score_state = ?, solved = ?, last_solved_at = ?, revision_mask = ?
-      WHERE identity = ? AND solved = ? AND score_state IS ?
+      WHERE identity = ? AND solved = ? AND score_state IS ? AND session_id IS ?
     `).run(changes.score_state, changes.solved, changes.last_solved_at, changes.revision_mask,
-      team.identity, team.solved, team.score_state ?? null).changes === 1;
+      team.identity, team.solved, team.score_state ?? null, team.session_id ?? null).changes === 1;
   },
   standings() {
-    return teamDb().prepare('SELECT id AS _id, identity, name, solved, started_at, last_solved_at, score_state FROM teams').all();
+    return teamDb().prepare('SELECT id AS _id, session_id, identity, name, solved, started_at, last_solved_at, score_state FROM teams').all();
   }
 };
 

@@ -53,6 +53,8 @@ admin.use((req, res, next) => {
 admin.get('/teams', async (req, res) => {
   const teams = await (await getTeamStore()).standings();
   const rows = teams.map(team => ({
+    id: String(team._id),
+    sessionId: team.session_id ?? null,
     name: teamLabel(team),
     solved: team.solved,
     points: totalPoints(team),
@@ -65,4 +67,19 @@ admin.get('/teams', async (req, res) => {
     })
   })).sort((a, b) => b.points - a.points || b.solved - a.solved || a.name.localeCompare(b.name));
   res.json({ maxPoints, challengeCount: challenges.length, teams: rows });
+});
+
+admin.post('/teams/delete', async (req, res) => {
+  const { id, sessionId, confirmation } = req.body ?? {};
+  if (typeof id !== 'string' || !/^(?:[0-9]{1,16}|[a-f0-9]{24})$/.test(id) ||
+      !(sessionId === null || (typeof sessionId === 'string' && /^[a-f0-9]{48}$/.test(sessionId))) ||
+      typeof confirmation !== 'string') {
+    return res.status(400).json({ error: 'Invalid account deletion request.' });
+  }
+  const store = await getTeamStore();
+  const team = (await store.standings()).find(team => String(team._id) === id && (team.session_id ?? null) === sessionId);
+  if (!team) return res.status(404).json({ error: 'This account no longer exists. Refresh the dashboard.' });
+  if (confirmation !== teamLabel(team)) return res.status(400).json({ error: 'Enter the exact team name to confirm deletion.' });
+  if (!await store.remove(id, sessionId)) return res.status(404).json({ error: 'This account no longer exists. Refresh the dashboard.' });
+  res.json({ success: true });
 });

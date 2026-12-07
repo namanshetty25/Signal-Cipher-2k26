@@ -29,8 +29,9 @@ export const cookieOptions = req => ({
   secure: Boolean(process.env.VERCEL) || req.secure || process.env.GOOGLE_REDIRECT_URI?.startsWith('https://') || false
 });
 
-function signIn(req, res, identity) {
-  const token = jwt.sign({}, sessionKey(), { subject: identity, audience: sessionCookie, expiresIn: '7d' });
+async function signIn(req, res, identity) {
+  const team = await (await getTeamStore()).find(identity);
+  const token = jwt.sign({ account: team.session_id ?? null }, sessionKey(), { subject: identity, audience: sessionCookie, expiresIn: '7d' });
   res.cookie(sessionCookie, token, { ...cookieOptions(req), maxAge: 7 * 86400000 });
 }
 
@@ -39,7 +40,7 @@ export async function requireTeam(req, res, next) {
   if (!session) return res.status(401).json({ error: 'Sign in to continue.' });
   req.teamStore = await getTeamStore();
   const team = await req.teamStore.find(session.sub);
-  if (!team) return res.status(401).json({ error: 'Sign in to continue.' });
+  if (!team || (session.account ?? null) !== (team.session_id ?? null)) return res.status(401).json({ error: 'Sign in to continue.' });
   req.team = team;
   next();
 }
@@ -59,7 +60,8 @@ function googleConfig() {
 
 teamAuth.get('/session', async (req, res) => {
   const session = verify(req, sessionCookie);
-  const team = session && await (await getTeamStore()).find(session.sub);
+  const found = session && await (await getTeamStore()).find(session.sub);
+  const team = found && (session.account ?? null) === (found.session_id ?? null) ? found : null;
   res.json({
     team: team ? {
       name: team.name, primaryEmail: team.primary_email, solved: team.solved, clock: teamClock(team),
@@ -108,14 +110,14 @@ teamAuth.post('/password', createSignInLimiter(), async (req, res) => {
     const identity = passwordIdentity(teamName);
     const created = await store.create(identity, teamName, await bcrypt.hash(password, 12), primaryEmail);
     if (!created) return res.status(409).json({ error: 'That team name or primary email is already registered.' });
-    signIn(req, res, identity);
+    await signIn(req, res, identity);
   } else {
     const legacyName = typeof email === 'string' ? email.trim() : teamName;
     const team = primaryEmail ? await store.findByEmail(primaryEmail) : await store.find(passwordIdentity(legacyName));
     if (!team?.password_hash || (!primaryEmail && team.primary_email) || !await bcrypt.compare(password, team.password_hash)) {
       return res.status(401).json({ error: 'The sign-in details are incorrect.' });
     }
-    signIn(req, res, team.identity);
+    await signIn(req, res, team.identity);
   }
   res.json({ success: true });
 });
@@ -182,7 +184,7 @@ teamAuth.get('/google/callback', async (req, res) => {
     } else if (!existing.primary_email && !await store.addEmail(identity, email)) {
       if (!(await store.find(identity)).primary_email) return res.redirect('/login?error=email-in-use');
     }
-    signIn(req, res, identity);
+    await signIn(req, res, identity);
     res.redirect('/login');
   } catch {
     res.redirect('/login?error=google');

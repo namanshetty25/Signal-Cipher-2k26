@@ -39,6 +39,19 @@
       </div>
     </section>
   </main>
+  <dialog id="delete-team-dialog" aria-labelledby="delete-team-title" aria-describedby="delete-team-description">
+    <form id="delete-team-form">
+      <h2 id="delete-team-title">Delete team account</h2>
+      <p id="delete-team-description"></p>
+      <label for="delete-team-confirmation">Type the exact team name to confirm</label>
+      <input id="delete-team-confirmation" required autocomplete="off" spellcheck="false">
+      <p id="delete-team-status" role="status"></p>
+      <div class="page-actions">
+        <button type="button" class="secondary" id="delete-team-cancel">Cancel</button>
+        <button type="submit" class="danger-button" id="delete-team-submit" disabled>Delete account permanently</button>
+      </div>
+    </form>
+  </dialog>
   <footer>Signal Cipher <span>Organized by EESA IIT Indore</span></footer>
   <script type="module" src="/src/admin.js"></script>
 </body>

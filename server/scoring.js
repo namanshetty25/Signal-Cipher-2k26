@@ -31,9 +31,10 @@ export function challengeScore(team, index) {
   };
 }
 
-export async function recordAttempt(store, identity, index, correct, receivedAt, revisionBit) {
+export async function recordAttempt(store, identity, index, correct, receivedAt, revisionBit, expectedSession) {
   for (let retry = 0; retry < 12; retry++) {
     const team = await store.find(identity);
+    if (!team || (expectedSession !== undefined && (team.session_id ?? null) !== expectedSession)) return null;
     if (index > team.solved) return team;
     const archived = index < team.solved;
     if (archived && (!correct || !revisionBit || (team.revision_mask & revisionBit))) return team;

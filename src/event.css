@@ -218,3 +218,16 @@ span.stage{opacity:.62}
 .circuit-figure img { display: block; width: 100%; height: auto; border-radius: 10px; background: #f6f5f0; }
 .circuit-figure a span { display: block; margin-top: 8px; text-align: right; font-size: 13px; color: var(--gold); }
 .circuit-figure a:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; border-radius: 10px; }
+
+.admin-team-actions { padding: 18px 20px; border-top: 1px solid var(--line); }
+.danger-button { padding: 11px 16px; border: 1px solid #e59c99; border-radius: 6px; background: #3e222b; color: #ffceca; font: inherit; font-weight: 600; cursor: pointer; }
+.danger-button:hover:not(:disabled) { background: #612c36; }
+.danger-button:disabled { opacity: .45; cursor: not-allowed; }
+#delete-team-dialog { width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; margin: auto; padding: 28px; background: #101e2d; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; }
+#delete-team-dialog::backdrop { background: #030b14c9; }
+#delete-team-dialog h2 { font-size: 27px; }
+#delete-team-description { line-height: 1.6; margin: 16px 0 22px; overflow-wrap: anywhere; }
+#delete-team-dialog input { width: 100%; }
+#delete-team-dialog .page-actions { flex-wrap: wrap; margin-top: 20px; }
+#delete-team-status { color: var(--gold); line-height: 1.5; }
+#delete-team-dialog input { padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: #0b1724; color: var(--ink); font: inherit; }

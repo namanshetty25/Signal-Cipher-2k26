@@ -9,6 +9,11 @@ let teams = [];
 let maxPoints = 0;
 let challengeCount = 0;
 let requestVersion = 0;
+let deletingTeam = null;
+let deletionPending = false;
+const deleteDialog = $('#delete-team-dialog');
+const deleteInput = $('#delete-team-confirmation');
+const deleteSubmit = $('#delete-team-submit');
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
 
 function showLogin(message = '') {
@@ -66,7 +71,25 @@ function createTeamDetails(team) {
     row.insertCell().textContent = (challenge.points ?? 0) + ' / ' + challenge.max;
   });
   scroller.append(table);
-  block.append(summary, scroller);
+  const actions = document.createElement('div');
+  actions.className = 'admin-team-actions';
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'danger-button';
+  remove.textContent = 'Delete account';
+  remove.setAttribute('aria-label', 'Delete account for ' + team.name);
+  remove.addEventListener('click', () => {
+    deletingTeam = team;
+    deleteInput.value = '';
+    deleteSubmit.disabled = true;
+    $('#delete-team-status').textContent = '';
+    $('#delete-team-description').textContent = 'Permanently delete “' + team.name +
+      '” and all its attempts, solve times, points and leaderboard entry? This cannot be undone.';
+    deleteDialog.showModal();
+    $('#delete-team-cancel').focus();
+  });
+  actions.append(remove);
+  block.append(summary, scroller, actions);
   return block;
 }
 
@@ -127,6 +150,48 @@ login.addEventListener('submit', async event => {
 });
 
 $('#team-search').addEventListener('input', renderTeams);
+deleteInput.addEventListener('input', () => {
+  deleteSubmit.disabled = deletionPending || deleteInput.value !== deletingTeam?.name;
+});
+$('#delete-team-cancel').addEventListener('click', () => deleteDialog.close());
+deleteDialog.addEventListener('cancel', event => {
+  if (deletionPending) event.preventDefault();
+});
+$('#delete-team-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (deletionPending || !deletingTeam || deleteInput.value !== deletingTeam.name) return;
+  const team = deletingTeam;
+  deletionPending = true;
+  deleteSubmit.disabled = true;
+  $('#delete-team-cancel').disabled = true;
+  $('#delete-team-status').textContent = 'Deleting account…';
+  requestVersion++;
+  try {
+    const { status: code, ok, data } = await request('/api/admin/teams/delete', {
+      id: team.id, sessionId: team.sessionId, confirmation: deleteInput.value
+    });
+    if (code === 401) {
+      deleteDialog.close();
+      showLogin('Organizer session ended. Sign in again.');
+      return;
+    }
+    if (!ok) {
+      $('#delete-team-status').textContent = data.error;
+      return;
+    }
+    teams = teams.filter(item => item.id !== team.id);
+    renderTeams();
+    deleteDialog.close();
+    status.textContent = 'Deleted “' + team.name + '” and its progress.';
+    $('#team-search').focus();
+  } catch {
+    $('#delete-team-status').textContent = 'Could not confirm deletion. Refresh the dashboard to check before retrying.';
+  } finally {
+    deletionPending = false;
+    deleteSubmit.disabled = deleteInput.value !== deletingTeam?.name;
+    $('#delete-team-cancel').disabled = false;
+  }
+});
 $('#admin-refresh').addEventListener('click', loadDashboard);
 window.addEventListener('pageshow', event => {
   if (event.persisted) {

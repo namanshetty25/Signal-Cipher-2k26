@@ -102,7 +102,7 @@ caseVerifier.post('/verify', async (req, res) => {
   const [expected, explanation, sources] = solution;
   const normalized = payload.toUpperCase().replace(/\s*\/\s*/g, '/').replace(/(\d),(?=\d{3}(?:\/|$))/g, '$1');
   const correct = index === 0 ? payload === expected : normalized === expected.toUpperCase();
-  const team = await recordAttempt(req.teamStore, req.team.identity, index, correct, receivedAt, revisionBit(index));
+  const team = await recordAttempt(req.teamStore, req.team.identity, index, correct, receivedAt, revisionBit(index), req.team.session_id ?? null);
   if (!team) return res.status(503).json({ error: 'Your team has another submission in flight. Try again.' });
   const score = challengeScore(team, index);
   if (!correct) return res.json({ correct, score });
