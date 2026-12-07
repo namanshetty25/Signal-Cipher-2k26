@@ -10,6 +10,7 @@ function mountSite(server) {
     const pathname = req.url.split('?')[0];
     if (pathname === '/login') req.url = '/login.html';
     if (pathname === '/leaderboard') req.url = '/leaderboard.html';
+    if (pathname === '/admin') req.url = '/admin.html';
     if (/^\/challenges\/[1-6]\/?$/.test(pathname)) req.url = '/challenge.html';
     next();
   });
@@ -39,7 +40,7 @@ export default defineConfig({
     configurePreviewServer: mountSite,
     transformIndexHtml: renderCatalog
   }],
-  build: { rollupOptions: { input: ['index.html', 'login.html', 'challenge.html', 'leaderboard.html'] } },
+  build: { rollupOptions: { input: ['index.html', 'login.html', 'challenge.html', 'leaderboard.html', 'admin.html'] } },
   server: {
     port: 5174,
     fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/server/**'] }

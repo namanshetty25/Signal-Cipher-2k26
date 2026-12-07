@@ -9,13 +9,13 @@ export const teamAuth = express.Router();
 const sessionCookie = 'signal_team';
 const stateCookie = 'signal_google';
 
-function cookie(req, name) {
+export function readCookie(req, name) {
   return req.headers.cookie?.split(';').map(value => value.trim())
     .find(value => value.startsWith(name + '='))?.slice(name.length + 1);
 }
 
 function verify(req, name) {
-  const token = cookie(req, name);
+  const token = readCookie(req, name);
   if (!token) return null;
   try {
     return jwt.verify(token, sessionKey(), { algorithms: ['HS256'], audience: name });
@@ -24,7 +24,7 @@ function verify(req, name) {
   }
 }
 
-const cookieOptions = req => ({
+export const cookieOptions = req => ({
   httpOnly: true, sameSite: 'lax', path: '/',
   secure: Boolean(process.env.VERCEL) || req.secure || process.env.GOOGLE_REDIRECT_URI?.startsWith('https://') || false
 });
@@ -69,17 +69,19 @@ teamAuth.get('/session', async (req, res) => {
   });
 });
 
-const attempts = new Map();
-function limitSignIn(req, res, next) {
-  const now = Date.now();
-  for (const [ip, entry] of attempts) if (entry.until <= now) attempts.delete(ip);
-  const entry = attempts.get(req.ip) ?? { count: 0, until: now + 60000 };
-  if (entry.count >= 12 || (!attempts.has(req.ip) && attempts.size >= 10000)) {
-    return res.status(429).json({ error: 'Too many attempts. Try again in a minute.' });
-  }
-  entry.count++;
-  attempts.set(req.ip, entry);
-  next();
+export function createSignInLimiter() {
+  const attempts = new Map();
+  return (req, res, next) => {
+    const now = Date.now();
+    for (const [ip, entry] of attempts) if (entry.until <= now) attempts.delete(ip);
+    const entry = attempts.get(req.ip) ?? { count: 0, until: now + 60000 };
+    if (entry.count >= 12 || (!attempts.has(req.ip) && attempts.size >= 10000)) {
+      return res.status(429).json({ error: 'Too many attempts. Try again in a minute.' });
+    }
+    entry.count++;
+    attempts.set(req.ip, entry);
+    next();
+  };
 }
 
 function normalizeEmail(value) {
@@ -91,7 +93,7 @@ function passwordIdentity(name) {
   return 'password:' + name.normalize('NFKC').toLowerCase();
 }
 
-teamAuth.post('/password', limitSignIn, async (req, res) => {
+teamAuth.post('/password', createSignInLimiter(), async (req, res) => {
   const { name, email, password, register } = req.body ?? {};
   const teamName = typeof name === 'string' ? name.trim() : '';
   const primaryEmail = normalizeEmail(email);

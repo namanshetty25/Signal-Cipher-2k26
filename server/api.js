@@ -1,7 +1,8 @@
 import express from 'express';
+import { admin } from './routes/admin.js';
 import { caseVerifier } from './routes/cases.js';
 import { protectApi, teamAuth } from './team-auth.js';
-import { getTeamStore } from './team-store.js';
+import { getTeamStore, teamLabel } from './team-store.js';
 import { challenges } from './challenges.js';
 import { totalPoints, maxPoints } from './scoring.js';
 
@@ -9,11 +10,12 @@ export function createApi() {
   const app = express();
   app.use('/api', protectApi, express.json({ limit: '2kb' }));
   app.use('/api/team', teamAuth);
+  app.use('/api/admin', admin);
   app.use('/api/cases', caseVerifier);
   app.get('/api/leaderboard', async (req, res) => {
     const records = await (await getTeamStore()).standings();
     const rows = records.map((team) => ({
-      name: team.identity.startsWith('google:') ? 'Google team #' + String(team._id).slice(-8) : team.name,
+      name: teamLabel(team),
       solved: team.solved,
       points: totalPoints(team),
       elapsed_ms: team.last_solved_at !== null && team.started_at !== null ? team.last_solved_at - team.started_at : null

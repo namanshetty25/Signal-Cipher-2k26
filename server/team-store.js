@@ -92,3 +92,7 @@ export function teamClock(team) {
   const stop = running ? Date.now() : team.last_solved_at;
   return { running, elapsedMs: Math.max(0, stop - team.started_at) };
 }
+
+export function teamLabel(team) {
+  return team.identity.startsWith('google:') ? 'Google team #' + String(team._id).slice(-8) : team.name;
+}

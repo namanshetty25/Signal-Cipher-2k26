@@ -11,6 +11,7 @@
     { "source": "/api/:path((?!index$).+)", "destination": "/api/index?__signal_path=:path" },
     { "source": "/login", "destination": "/login.html" },
     { "source": "/leaderboard", "destination": "/leaderboard.html" },
+    { "source": "/admin", "destination": "/admin.html" },
     { "source": "/challenges/:stage([1-6])", "destination": "/challenge.html" }
   ]
 }

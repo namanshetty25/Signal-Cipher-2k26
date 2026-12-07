@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>EESA Organizer Dashboard | Signal Cipher</title>
+  <link rel="stylesheet" href="/src/event.css">
+</head>
+<body>
+  <header><nav aria-label="Main navigation">
+    <a class="brand" href="/"><b class="mark" aria-hidden="true">∿</b> Signal Cipher</a>
+    <span class="org">EESA IIT Indore</span>
+  </nav></header>
+  <main class="interior admin-interior">
+    <a class="back" href="/">← Hackathon home</a>
+    <section class="panel" aria-labelledby="admin-title">
+      <p class="eyebrow">EESA IIT INDORE · ORGANIZER ACCESS</p>
+      <h1 id="admin-title" class="page-title">Organizer dashboard</h1>
+      <form id="admin-login" class="admin-login" hidden>
+        <label for="admin-passphrase">Organizer passphrase</label>
+        <input id="admin-passphrase" type="password" required maxlength="72" autocomplete="current-password">
+        <button class="cta" type="submit">Sign in</button>
+      </form>
+      <p id="admin-status" role="status">Checking organizer access…</p>
+      <div id="admin-dashboard" hidden>
+        <div class="admin-tools">
+          <div>
+            <label for="team-search">Find a team</label>
+            <input id="team-search" type="search" placeholder="Team name" autocomplete="off">
+          </div>
+          <div class="page-actions">
+            <button type="button" class="secondary" id="admin-refresh">Refresh</button>
+            <button type="button" class="secondary" id="admin-logout">Sign out</button>
+          </div>
+        </div>
+        <p id="admin-team-count" class="admin-count" aria-live="polite"></p>
+        <div id="admin-team-list"></div>
+      </div>
+    </section>
+  </main>
+  <footer>Signal Cipher <span>Organized by EESA IIT Indore</span></footer>
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>

@@ -186,3 +186,26 @@ span.stage{opacity:.62}
   .eesa-logo span::before,
   .eesa-logo span::after { animation: none; }
 }
+.admin-interior { max-width: 1080px; }
+.admin-login { max-width: 360px; }
+.admin-tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+.admin-login input, .admin-tools input {
+  width: 100%;
+  border: 1px solid #536475;
+  border-radius: 4px;
+  background: #091523;
+  color: var(--ink);
+  padding: 12px;
+}
+.admin-login .cta { margin-top: 12px; }
+.admin-count, #admin-status:not(:empty) { margin-top: 18px; color: var(--muted); font-size: 14px; }
+.admin-team { border: 1px solid var(--line); border-radius: 7px; }
+.admin-team summary { padding: 12px; }
+.admin-team summary strong { color: var(--ink); overflow-wrap: anywhere; }
+.admin-team summary span { display: block; color: var(--muted); margin: 4px 0 0 16px; font-size: 13px; }
+.admin-table-scroll { overflow-x: auto; margin: 0 12px 12px; }
+.admin-table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.admin-table th, .admin-table td { text-align: left; padding: 10px 7px; border-top: 1px solid var(--line); }
+.admin-table thead th { color: var(--muted); }
+.admin-table tbody th { font-weight: 600; }
+.admin-table td:last-child { color: var(--gold); }
