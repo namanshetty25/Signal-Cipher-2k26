@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "regions": ["bom1"],
   "functions": {
-    "api/index.js": { "includeFiles": ["server/case-0[14].*", "server/diagrams/*.svg"] }
+    "api/index.js": { "includeFiles": "server/{case-0[14].*,diagrams/*.svg}" }
   },
   "rewrites": [
     { "source": "/api/:path((?!index$).+)", "destination": "/api/index?__signal_path=:path" },
