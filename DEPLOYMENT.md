@@ -1,6 +1,6 @@
-# Deploy Signal Ciphers on Vercel
+# Deploy Signal Cipher on Vercel
 
-The existing Signal Ciphers project is connected to the GitHub repository. Pushes to `main` deploy to Production. The Atlas connection, session signing key and answer key are configured in Vercel's Production environment. Preview deployments require their own database and secrets if you want to exercise sign-in or answer checking there.
+The existing Signal Cipher project is connected to the GitHub repository. Pushes to `main` deploy to Production. The Atlas connection, session signing key and answer key are configured in Vercel's Production environment. Preview deployments require their own database and secrets if you want to exercise sign-in or answer checking there.
 
 ## Set up a separate Vercel project
 

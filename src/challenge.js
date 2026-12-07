@@ -60,7 +60,7 @@ async function loadStage() {
   }
   if (!ok) throw new Error('Could not load case');
   const { challenge, solved, review, clock } = data;
-  document.title = challenge.title + ' | Signal Ciphers';
+  document.title = challenge.title + ' | Signal Cipher';
   $('#category').textContent = 'CHALLENGE ' + number(stage) + ' / ' + challenge.field;
   $('#case-title').textContent = challenge.title;
   for (const key of ['brief', 'evidence', 'question', 'hint']) $('#' + key).textContent = challenge[key] ?? '';

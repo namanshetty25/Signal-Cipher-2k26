@@ -10,4 +10,4 @@ app.get('/login', (req, res) => res.sendFile('login.html', { root: dist }));
 app.get('/leaderboard', (req, res) => res.sendFile('leaderboard.html', { root: dist }));
 app.get(/^\/challenges\/[1-6]\/?$/, (req, res) => res.sendFile('challenge.html', { root: dist }));
 app.use(express.static(dist));
-app.listen(process.env.PORT || 5000, () => console.log('Signal Ciphers is ready.'));
+app.listen(process.env.PORT || 5000, () => console.log('Signal Cipher is ready.'));
