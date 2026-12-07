@@ -80,6 +80,34 @@ async function loadStage() {
   $('#brief').hidden = !challenge.brief;
   $('#evidence').hidden = !challenge.evidence;
   $('#challenge-hint').hidden = !challenge.hint;
+  const diagrams = $('#case-diagrams');
+  diagrams.replaceChildren();
+  diagrams.hidden = !challenge.diagrams?.length;
+  for (const diagram of challenge.diagrams ?? []) {
+    const figure = document.createElement('figure');
+    figure.className = 'circuit-figure';
+    const caption = document.createElement('figcaption');
+    const heading = document.createElement('h2');
+    heading.textContent = diagram.title;
+    const instruction = document.createElement('p');
+    instruction.textContent = diagram.instruction;
+    caption.append(heading, instruction);
+    const link = document.createElement('a');
+    link.href = diagram.src;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const image = document.createElement('img');
+    image.src = diagram.src;
+    image.alt = diagram.alt;
+    image.width = 900;
+    image.height = 420;
+    image.loading = 'lazy';
+    const label = document.createElement('span');
+    label.textContent = 'Open diagram at full size ↗';
+    link.append(image, label);
+    figure.append(caption, link);
+    diagrams.append(figure);
+  }
   if (challenge.photo) {
     const photo = $('#case-photo');
     if (!challenge.brief) {

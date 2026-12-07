@@ -21,8 +21,39 @@ export const challenges = [
     "level": "Advanced",
     "summary": "Solve five electrical measurements to reveal a hidden bitmap.",
     "brief": "In the forgotten town of Electra, five test stations hold fragments of a lost hardware label. Solve the five parts in order. Convert each resulting integer into a 16-bit unsigned binary word, most significant bit on the left, retaining leading zeroes. Place the words in five rows from top to bottom, with 1 lit and 0 dark. Read each group of four columns as one letter. Assume ideal components and use the rounding rule stated in each part.",
-    "evidence": "A · BALANCED WHEATSTONE BRIDGE\n       +Vs\n        ├── 2 kΩ ─── L ─── 1 kΩ ─── GND\n        └── 77086 Ω ─ R ─── Rx ───── GND\n    L and R have equal voltage. Find Rx in ohms.\n\nB · RESISTOR CALIBRATION\n    Five bands: Orange | White | Orange | Red | Brown\n    The bench measurement is 2 Ω above the nominal value.\n    Report the measured resistance in ohms.\n    The final brown band is the standard tolerance band.\n\nC · SERIES RLC RESONANCE\n    Source ── 22 Ω ── 1 mH ── 16.3991754 nF ── return\n    Find the ideal resonant frequency in Hz.\n    Take its ceiling (the smallest integer at least as large).\n\nD · LOW-PASS CORNER\n    Vin ── 1000 Ω ──┬── Vout (unloaded)\n                     └── 5.89157263 nF ── GND\n    Find the −3 dB corner frequency in Hz.\n    Round to the nearest integer.\n\nE · PRECISION CURRENT\n    A 7.9074 V ideal DC supply feeds a single 30 Ω resistor.\n    Find the current in amperes, rounded to five decimal places.\n    Multiply that rounded current by 100000 to get the row word.",
-    "question": "Submit the four letters you read as eesa{XXXX}."
+    "question": "Submit the four letters you read as eesa{XXXX}.",
+    "diagrams": [
+      {
+        "title": "A · Balanced Wheatstone bridge",
+        "instruction": "At balance, L and R have equal voltage. Find Rx in ohms.",
+        "alt": "A balanced bridge with 2 kΩ and 1 kΩ in the left arm, 77086 Ω and unknown Rx in the right arm; a zero-reading galvanometer joins the midpoints.",
+        "src": "/api/cases/03/diagrams/a"
+      },
+      {
+        "title": "B · Resistor calibration",
+        "instruction": "Read the nominal resistance. The measured resistance is 2 Ω above nominal. Report the measured value in ohms. The final brown band is the standard tolerance band.",
+        "alt": "Five resistor bands from left to right: orange, white, orange, red, brown.",
+        "src": "/api/cases/03/diagrams/b"
+      },
+      {
+        "title": "C · Series RLC resonance",
+        "instruction": "Find the ideal resonant frequency in Hz. Take its ceiling, the smallest integer at least as large.",
+        "alt": "An AC source, 22 Ω resistor, 1 mH inductor and 16.3991754 nF capacitor form a series loop.",
+        "src": "/api/cases/03/diagrams/c"
+      },
+      {
+        "title": "D · Low-pass corner",
+        "instruction": "Find the −3 dB corner frequency in Hz and round to the nearest integer.",
+        "alt": "Vin connects through 1000 Ω to an unloaded Vout. A 5.89157263 nF capacitor joins Vout to ground.",
+        "src": "/api/cases/03/diagrams/d"
+      },
+      {
+        "title": "E · Precision current",
+        "instruction": "Find the resistor current in amperes, rounded to five decimal places. Multiply that rounded value by 100000 to obtain the row word.",
+        "alt": "A 7.9074 V ideal DC source feeds a single 30 Ω resistor.",
+        "src": "/api/cases/03/diagrams/e"
+      }
+    ]
   },
   {
     "title": "Decoded waves",
@@ -40,8 +71,27 @@ export const challenges = [
     "level": "Advanced",
     "summary": "Combine a shift register, a bitwise mask and a counter into an ASCII marker.",
     "brief": "In a forgotten laboratory, a controller leaves three fragments shaped by time and logic. Work through parts A, B and C. Interpret each final unsigned 8-bit value as an ASCII character, then concatenate the three characters in that order. All binary values show the most significant bit on the left.",
-    "evidence": "A · SERIAL-IN PARALLEL-OUT REGISTER\n    Initial Q = 10100110\n    On each rising clock edge, shift Q right by one bit,\n    discard bit 0, and insert the serial input at bit 7.\n    Serial inputs for four rising edges: 0, 1, 1, 0.\n    Record Q immediately after the fourth edge.\n\nB · MASK AND LOAD\n    Compute A AND 11110111 (bitwise AND).\n    The register holds A for two further clock edges;\n    serial shifting is disabled during this hold.\n    On the next edge, parallel-load the computed AND value.\n    Record Q after this parallel load, with no further shifts.\n\nC · MOD-256 UP COUNTER\n    A separate counter starts at the value from A, not B.\n    Increment it once per rising edge for 9 edges.\n    Wrap 255 to 0. Record its final value.",
-    "question": "Read the three recorded values as ASCII and submit eesa{XXX}."
+    "question": "Read the three recorded values as ASCII and submit eesa{XXX}.",
+    "diagrams": [
+      {
+        "title": "A · Serial-in parallel-out register",
+        "instruction": "On each rising edge, shift Q right, discard bit 0 and insert the serial input at bit 7. Apply the four inputs shown in order. Record Q immediately after the fourth edge as A.",
+        "alt": "An 8-bit register initially contains 10100110, with Q7 on the left. Serial inputs 0, 1, 1, 0 enter Q7 on four rising edges.",
+        "src": "/api/cases/05/diagrams/a"
+      },
+      {
+        "title": "B · Mask and load",
+        "instruction": "Compute A AND 11110111 bit by bit. Hold A for two further clock edges with serial shifting disabled. On the next edge, parallel-load the AND result. Record Q as B, with no further shifts.",
+        "alt": "The 8-bit value A and mask 11110111 feed a bank of AND gates; its 8-bit output is parallel-loaded into a register after a two-edge hold.",
+        "src": "/api/cases/05/diagrams/b"
+      },
+      {
+        "title": "C · MOD-256 up counter",
+        "instruction": "Load a separate counter with A, not B. Increment it on each of nine rising edges, wrapping 255 to 0. Record the final value as C.",
+        "alt": "A modulo-256 up counter is loaded from A and receives nine rising clock edges before C is read.",
+        "src": "/api/cases/05/diagrams/c"
+      }
+    ]
   },
   {
     "title": "The unmarked photograph",

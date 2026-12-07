@@ -37,6 +37,14 @@ caseVerifier.get('/06/photo', (req, res) => {
   res.sendFile(fileURLToPath(new URL('../case-04.jpg', import.meta.url)));
 });
 
+caseVerifier.get('/:stage/diagrams/:part', (req, res) => {
+  const { stage, part } = req.params;
+  if (!((stage === '03' && /^[a-e]$/.test(part)) ||
+        (stage === '05' && /^[a-c]$/.test(part)))) return res.status(404).end();
+  if (req.team.solved < Number(stage) - 1) return res.status(403).end();
+  res.sendFile(fileURLToPath(new URL(`../diagrams/${stage}-${part}.svg`, import.meta.url)));
+});
+
 caseVerifier.get('/04/audio', (req, res) => {
   if (req.team.solved < 3) return res.status(403).end();
   const solution = readSolutions()?.[3];
