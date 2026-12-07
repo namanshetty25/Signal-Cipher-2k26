@@ -40,7 +40,7 @@ caseVerifier.get('/05/audio', (req, res) => {
   if (req.team.solved < 4) return res.status(403).end();
   const solution = readSolutions()?.[4];
   if (!solution) return res.status(503).json({ error: 'The tone capture is temporarily unavailable.' });
-  const wav = createToneCapture(solution[0].slice(5, -1));
+  const wav = createToneCapture(solution[0]);
   res.type('audio/wav').set('Accept-Ranges', 'bytes');
   const ranges = req.range(wav.length, { combine: true });
   if (ranges === -1) return res.set('Content-Range', 'bytes */' + wav.length).status(416).end();
@@ -84,11 +84,15 @@ caseVerifier.post('/verify', async (req, res) => {
     return res.status(409).json({ error: 'Open the challenge before submitting an answer.' });
   }
 
+  const flag = /^eesa\{([^{}]+)\}$/.exec(answer.trim());
+  const payload = flag?.[1].trim();
+  if (!payload) return res.status(400).json({ error: 'Use the flag format eesa{flag} with the lowercase prefix.' });
+
   const solution = readSolutions()?.[index];
   if (!solution) return res.status(503).json({ error: 'Challenge checking is temporarily unavailable.' });
   const [expected, explanation, sources] = solution;
-  const normalized = answer.trim().toUpperCase().replace(/\s*\/\s*/g, '/').replace(/(\d),(?=\d{3}(?:\/|$))/g, '$1');
-  const correct = (index === 0 ? answer.trim() : normalized) === expected;
+  const normalized = payload.toUpperCase().replace(/\s*\/\s*/g, '/').replace(/(\d),(?=\d{3}(?:\/|$))/g, '$1');
+  const correct = (index === 0 ? payload : normalized) === expected;
   const team = await recordAttempt(req.teamStore, req.team.identity, index, correct, receivedAt, revisionBit(index));
   if (!team) return res.status(503).json({ error: 'Your team has another submission in flight. Try again.' });
   const score = challengeScore(team, index);

@@ -38,8 +38,9 @@
       <details id="challenge-hint" hidden><summary>Show hint</summary><p id="hint"></p></details>
       <p id="challenge-score" class="challenge-score"></p>
       <form id="answer-form">
-        <label for="answer">Your answer</label>
-        <div class="submitrow"><input id="answer" required autocomplete="off" maxlength="100"><button class="cta">Check answer</button></div>
+        <label for="answer">Flag</label>
+        <div class="submitrow"><input id="answer" placeholder="eesa{flag}" aria-describedby="flag-format" required autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100"><button class="cta">Check flag</button></div>
+        <p id="flag-format" class="form-note">Use the format <code>eesa{flag}</code>.</p>
       </form>
       <p role="status" id="result"></p>
       <a class="cta next-step" id="next" href="/" hidden>Next challenge →</a>
