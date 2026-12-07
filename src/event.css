@@ -152,6 +152,19 @@ span.stage{opacity:.62}
   text-transform: uppercase;
 }
 
+.case-audio {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 16px;
+  margin: 18px 0;
+  background: #091523;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.case-audio audio { width: min(100%, 370px); }
+
 .eesa-panel figcaption span { color: var(--gold); }
 
 @keyframes eesa-axis {

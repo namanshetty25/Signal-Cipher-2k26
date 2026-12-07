@@ -49,14 +49,18 @@ async function connect(uri) {
     start(identity, now) {
       return teams.updateOne({ identity, started_at: null, solved: 0 }, { $set: { started_at: now } });
     },
-    solve(identity, index, now) {
-      return teams.updateOne({ identity, solved: index }, [
-        { $set: { solved: index + 1, last_solved_at: {
+    solve(identity, index, now, bit) {
+      return teams.updateOne({ identity, solved: bit ? { $gte: index } : index }, [
+        { $set: { solved: { $max: ['$solved', index + 1] }, last_solved_at: {
           $cond: [
-            { $eq: ['$started_at', null] }, null,
-            { $max: ['$started_at', '$last_solved_at', now] }
+            { $eq: ['$solved', index] },
+            { $cond: [
+              { $eq: ['$started_at', null] }, null,
+              { $max: ['$started_at', '$last_solved_at', now] }
+            ] },
+            '$last_solved_at'
           ]
-        } } }
+        }, revision_mask: { $bitOr: [{ $ifNull: ['$revision_mask', 0] }, bit] } } }
       ]);
     },
     standings() {

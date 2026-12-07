@@ -3,12 +3,12 @@ import { challenges } from './challenges.js';
 
 export function readSolutions() {
   try {
-    const raw = process.env.SIGNAL_SOLUTIONS_JSON ||
-      (!process.env.VERCEL ? readFileSync(new URL('./data/solutions.json', import.meta.url), 'utf8') : '');
+    const raw = process.env.SIGNAL_SOLUTIONS_V2_JSON ||
+      (!process.env.VERCEL ? readFileSync(new URL('./data/solutions-v2.json', import.meta.url), 'utf8') : '');
     const solutions = JSON.parse(raw);
     if (Array.isArray(solutions) && solutions.length === challenges.length &&
         solutions.every(entry => Array.isArray(entry) && typeof entry[0] === 'string' && entry[0] &&
-          typeof entry[1] === 'string')) return solutions;
+          typeof entry[1] === 'string') && /^EESA\{[A-Z0-9]{5}\}$/.test(solutions[4][0])) return solutions;
   } catch {
     // The organizer key is optional in local setup and must never be logged.
   }

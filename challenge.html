@@ -28,6 +28,11 @@
       <a id="case-photo" class="case-photo" target="_blank" rel="noopener noreferrer" hidden>
         <img width="560" height="400" alt=""><span>Open image at full size ↗</span>
       </a>
+      <div id="case-audio" class="case-audio" hidden>
+        <p id="capture-title">Diagnostic tone capture</p>
+        <audio controls preload="none" aria-labelledby="capture-title"></audio>
+        <a class="secondary" download="decoded-waves.wav">Download WAV</a>
+      </div>
       <pre id="evidence"></pre>
       <p id="question"></p>
       <details><summary>Show hint</summary><p id="hint"></p></details>

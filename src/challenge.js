@@ -59,7 +59,7 @@ async function loadStage() {
     return;
   }
   if (!ok) throw new Error('Could not load case');
-  const { challenge, solved, review, clock } = data;
+  const { challenge, solved, review, clock, archivedSolve } = data;
   document.title = challenge.title + ' | Signal Cipher';
   $('#category').textContent = 'CHALLENGE ' + number(stage) + ' / ' + challenge.field;
   $('#case-title').textContent = challenge.title;
@@ -73,11 +73,17 @@ async function loadStage() {
     image.alt = challenge.photoAlt;
     photo.hidden = false;
   }
+  if (challenge.audio) {
+    $('#case-audio audio').src = challenge.audio;
+    $('#case-audio a').href = challenge.audio;
+    $('#case-audio').hidden = false;
+  }
   renderStages(solved);
   showTeamClock($('#team-clock'), clock, solved);
   $('#challenge').hidden = false;
   status.hidden = true;
   if (review) renderSolution(review, true);
+  if (archivedSolve) $('#result').textContent = 'Your previous solve still counts. Submit the new flag to review this version.';
 }
 
 $('#answer-form').addEventListener('submit', async event => {

@@ -30,6 +30,7 @@ function teamDb() {
     if (!columns.has('started_at')) database.exec('ALTER TABLE teams ADD COLUMN started_at INTEGER');
     if (!columns.has('last_solved_at')) database.exec('ALTER TABLE teams ADD COLUMN last_solved_at INTEGER');
     if (!columns.has('primary_email')) database.exec('ALTER TABLE teams ADD COLUMN primary_email TEXT');
+    if (!columns.has('revision_mask')) database.exec('ALTER TABLE teams ADD COLUMN revision_mask INTEGER NOT NULL DEFAULT 0');
     database.exec('CREATE UNIQUE INDEX IF NOT EXISTS event_team_email ON teams (primary_email)');
     database.exec('COMMIT');
   } catch (error) {
@@ -65,11 +66,15 @@ const sqliteStore = {
     teamDb().prepare('UPDATE teams SET started_at = ? WHERE identity = ? AND started_at IS NULL AND solved = 0')
       .run(now, identity);
   },
-  solve(identity, index, now) {
+  solve(identity, index, now, bit) {
     teamDb().prepare(`
-      UPDATE teams SET solved = ?, last_solved_at = MAX(started_at, COALESCE(last_solved_at, started_at), ?)
-      WHERE identity = ? AND solved = ?
-    `).run(index + 1, now, identity, index);
+      UPDATE teams SET
+        solved = MAX(solved, ?),
+        last_solved_at = CASE WHEN solved = ? THEN MAX(started_at, COALESCE(last_solved_at, started_at), ?)
+          ELSE last_solved_at END,
+        revision_mask = revision_mask | ?
+      WHERE identity = ? AND solved >= ? AND (solved = ? OR ? <> 0)
+    `).run(index + 1, index, now, bit, identity, index, index, bit);
   },
   standings() {
     return teamDb().prepare('SELECT id AS _id, identity, name, solved, started_at, last_solved_at FROM teams').all();
