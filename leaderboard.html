@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Public team standings for Signal Ciphers, organized by EESA IIT Indore.">
+  <title>Leaderboard | Signal Ciphers</title>
+  <link rel="stylesheet" href="/src/event.css">
+</head>
+<body>
+  <header><nav aria-label="Main navigation">
+    <a class="brand" href="/"><b class="mark" aria-hidden="true">∿</b> Signal Ciphers</a>
+    <a class="navlink leaderboard-link" href="/leaderboard" aria-current="page">Leaderboard</a>
+    <a class="navlink account-link" href="/login">Team account</a>
+    <span class="org">EESA <i>/</i> IIT Indore</span>
+  </nav></header>
+  <main class="interior">
+    <a class="back" href="/">← Hackathon home</a>
+    <section class="panel" aria-labelledby="leaderboard-title">
+      <p class="eyebrow">SIGNAL CIPHERS STANDINGS</p>
+      <h1 id="leaderboard-title" class="page-title">Leaderboard</h1>
+      <p id="ranking-note">Teams rank by challenges solved. Ties go to the team that reached that score faster. The clock starts at Challenge 01 and keeps running between visits.</p>
+      <p role="status" id="leaderboard-status">Loading team standings…</p>
+      <table class="standings" id="standings" aria-describedby="ranking-note" hidden>
+        <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Solved</th><th scope="col">Time to score</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+  <footer>Signal Ciphers <span>Organized by EESA, IIT Indore</span></footer>
+  <script type="module" src="/src/leaderboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+import express from 'express';
+import { caseVerifier } from './routes/cases.js';
+import { protectApi, teamAuth } from './team-auth.js';
+import { getTeamStore } from './team-store.js';
+import { challenges } from './challenges.js';
+
+export function createApi() {
+  const app = express();
+  app.use('/api', protectApi, express.json({ limit: '2kb' }));
+  app.use('/api/team', teamAuth);
+  app.use('/api/cases', caseVerifier);
+  app.get('/api/leaderboard', async (req, res) => {
+    const records = await (await getTeamStore()).standings();
+    const rows = records.map((team) => ({
+      name: team.identity.startsWith('google:') ? 'Google team #' + String(team._id).slice(-8) : team.name,
+      solved: team.solved,
+      elapsed_ms: team.last_solved_at !== null && team.started_at !== null ? team.last_solved_at - team.started_at : null
+    })).sort((a, b) => b.solved - a.solved ||
+      (a.elapsed_ms ?? Infinity) - (b.elapsed_ms ?? Infinity) || a.name.localeCompare(b.name));
+    let rank = 0;
+    const teams = rows.map(({ name, solved, elapsed_ms }, index) => {
+      const previous = rows[index - 1];
+      if (!previous || solved !== previous.solved || elapsed_ms !== previous.elapsed_ms) rank = index + 1;
+      return { rank, name, solved, elapsedMs: elapsed_ms };
+    });
+    res.json({ challengeCount: challenges.length, teams });
+  });
+  app.get('/api/health', (req, res) => res.json({ status: 'ONLINE' }));
+  app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    const status = error.status === 400 || error.status === 413 ? error.status : 503;
+    res.status(status).json({ error: status === 503 ? 'Service temporarily unavailable.' : 'Invalid request.' });
+  });
+  return app;
+}
