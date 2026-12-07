@@ -1,5 +1,9 @@
 # Deploy Signal Ciphers on Vercel
 
+The existing Signal Ciphers project is connected to the GitHub repository. Pushes to `main` deploy to Production. The Atlas connection, session signing key and answer key are configured in Vercel's Production environment. Preview deployments require their own database and secrets if you want to exercise sign-in or answer checking there.
+
+## Set up a separate Vercel project
+
 1. Import the repository as a Vercel project. Use the **Vite** preset and **Node.js 22.x**. The included configuration serves the built pages and sends API requests to a Node function on the same domain.
 2. Connect a MongoDB Atlas database through the Vercel Marketplace. Use a database account with read and write permissions on the event database. Set `TEAM_MONGODB_URI` to the Atlas connection string as a Vercel **Secret**, or use the integration-provided `MONGODB_URI`. Set `TEAM_MONGODB_DB` if you want a database name other than `signal_ciphers`. Use a separate database or database name for Preview deployments.
 3. Add `TEAM_SESSION_SECRET` as a Vercel Secret. Generate a separate random value for each environment using a password manager or `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
