@@ -3,6 +3,7 @@ import { caseVerifier } from './routes/cases.js';
 import { protectApi, teamAuth } from './team-auth.js';
 import { getTeamStore } from './team-store.js';
 import { challenges } from './challenges.js';
+import { totalPoints, maxPoints } from './scoring.js';
 
 export function createApi() {
   const app = express();
@@ -14,16 +15,17 @@ export function createApi() {
     const rows = records.map((team) => ({
       name: team.identity.startsWith('google:') ? 'Google team #' + String(team._id).slice(-8) : team.name,
       solved: team.solved,
+      points: totalPoints(team),
       elapsed_ms: team.last_solved_at !== null && team.started_at !== null ? team.last_solved_at - team.started_at : null
-    })).sort((a, b) => b.solved - a.solved ||
+    })).sort((a, b) => b.points - a.points || b.solved - a.solved ||
       (a.elapsed_ms ?? Infinity) - (b.elapsed_ms ?? Infinity) || a.name.localeCompare(b.name));
     let rank = 0;
-    const teams = rows.map(({ name, solved, elapsed_ms }, index) => {
+    const teams = rows.map(({ name, solved, points, elapsed_ms }, index) => {
       const previous = rows[index - 1];
-      if (!previous || solved !== previous.solved || elapsed_ms !== previous.elapsed_ms) rank = index + 1;
-      return { rank, name, solved, elapsedMs: elapsed_ms };
+      if (!previous || points !== previous.points || solved !== previous.solved || elapsed_ms !== previous.elapsed_ms) rank = index + 1;
+      return { rank, name, solved, points, elapsedMs: elapsed_ms };
     });
-    res.json({ challengeCount: challenges.length, teams });
+    res.json({ challengeCount: challenges.length, maxPoints, teams });
   });
   app.get('/api/health', (req, res) => res.json({ status: 'ONLINE' }));
   app.use((error, req, res, next) => {

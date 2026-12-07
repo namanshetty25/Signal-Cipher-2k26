@@ -3,6 +3,7 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { getTeamStore, sessionKey, teamClock } from './team-store.js';
+import { totalPoints, maxPoints } from './scoring.js';
 
 export const teamAuth = express.Router();
 const sessionCookie = 'signal_team';
@@ -60,7 +61,10 @@ teamAuth.get('/session', async (req, res) => {
   const session = verify(req, sessionCookie);
   const team = session && await (await getTeamStore()).find(session.sub);
   res.json({
-    team: team ? { name: team.name, primaryEmail: team.primary_email, solved: team.solved, clock: teamClock(team) } : null,
+    team: team ? {
+      name: team.name, primaryEmail: team.primary_email, solved: team.solved, clock: teamClock(team),
+      points: totalPoints(team), maxPoints
+    } : null,
     google: Boolean(googleConfig())
   });
 });

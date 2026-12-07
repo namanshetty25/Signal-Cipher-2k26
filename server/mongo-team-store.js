@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { challenges } from './challenges.js';
 
 let connecting;
 
@@ -30,7 +31,7 @@ async function connect(uri) {
     async create(identity, name, hash, email) {
       try {
         await teams.insertOne({ identity, name, password_hash: hash, primary_email: email,
-          solved: 0, started_at: null, last_solved_at: null });
+          solved: 0, started_at: Date.now(), last_solved_at: null });
         return true;
       } catch (error) {
         if (error.code === 11000) return false;
@@ -47,25 +48,18 @@ async function connect(uri) {
       }
     },
     start(identity, now) {
-      return teams.updateOne({ identity, started_at: null, solved: 0 }, { $set: { started_at: now } });
+      return teams.updateOne({ identity, started_at: null, solved: { $lt: challenges.length } }, { $set: { started_at: now } });
     },
-    solve(identity, index, now, bit) {
-      return teams.updateOne({ identity, solved: bit ? { $gte: index } : index }, [
-        { $set: { solved: { $max: ['$solved', index + 1] }, last_solved_at: {
-          $cond: [
-            { $eq: ['$solved', index] },
-            { $cond: [
-              { $eq: ['$started_at', null] }, null,
-              { $max: ['$started_at', '$last_solved_at', now] }
-            ] },
-            '$last_solved_at'
-          ]
-        }, revision_mask: { $bitOr: [{ $ifNull: ['$revision_mask', 0] }, bit] } } }
-      ]);
+    async updateScore(team, changes) {
+      const result = await teams.updateOne(
+        { identity: team.identity, solved: team.solved, score_state: team.score_state ?? null },
+        { $set: changes }
+      );
+      return result.matchedCount === 1;
     },
     standings() {
       return teams.find({}, { projection: {
-        identity: 1, name: 1, solved: 1, started_at: 1, last_solved_at: 1
+        identity: 1, name: 1, solved: 1, started_at: 1, last_solved_at: 1, score_state: 1
       } }).toArray();
     }
   };

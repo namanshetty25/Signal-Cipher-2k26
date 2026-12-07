@@ -9,7 +9,7 @@ async function loadProgress() {
   const cards = [...document.querySelectorAll('#grid .card')];
   const solved = team.solved;
   const total = cards.length;
-  $('#progress').textContent = solved + ' / ' + total + ' solved';
+  $('#progress').textContent = solved + ' / ' + total + ' solved · ' + team.points + ' pts';
   const start = $('#start');
   start.href = solved === total ? '#cases' : route(solved + 1);
   start.textContent = solved === total ? 'Review challenges ↗' : 'Resume challenge ' + number(solved + 1) + ' ↗';

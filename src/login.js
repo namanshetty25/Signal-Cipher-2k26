@@ -7,6 +7,7 @@ let register = false;
 $('#toggle-registration').addEventListener('click', () => {
   register = !register;
   $('#registration-name').hidden = !register;
+  $('#registration-clock').hidden = !register;
   $('#team-name').required = register;
   $('#team-email').type = register ? 'email' : 'text';
   $('#email-label').textContent = register ? 'Primary email' : 'Primary email or existing team name';
@@ -32,7 +33,7 @@ async function load() {
       ? 'Google sign-in could not complete. Try again or sign in with your team passphrase.' : '';
   if (!team) return;
   $('#team-title').textContent = team.name;
-  $('#saved-progress').textContent = team.solved + ' of 6 challenges solved.';
+  $('#saved-progress').textContent = team.solved + ' of 6 solved · ' + team.points + ' / ' + team.maxPoints + ' points';
   showTeamClock($('#team-clock'), team.clock, team.solved);
   $('#email-form').hidden = Boolean(team.primaryEmail);
   $('#primary-email-summary').hidden = !team.primaryEmail;

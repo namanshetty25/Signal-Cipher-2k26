@@ -6,6 +6,7 @@ import { teamClock } from '../team-store.js';
 
 import { readSolutions } from '../solutions.js';
 import { createToneCapture } from '../tone-capture.js';
+import { challengePoints, challengeScore, recordAttempt } from '../scoring.js';
 
 const revisedCases = new Set([2, 4, 5]);
 const revisionBit = index => revisedCases.has(index) ? 1 << index : 0;
@@ -13,7 +14,9 @@ const revisionBit = index => revisedCases.has(index) ? 1 << index : 0;
 export const caseVerifier = express.Router();
 
 caseVerifier.get('/index', (req, res) => {
-  res.json(challenges.map(({ title, field, level, summary }) => ({ title, field, level, summary })));
+  res.json(challenges.map(({ title, field, level, summary }, index) => ({
+    title, field, level, summary, maxPoints: challengePoints[index]
+  })));
 });
 
 caseVerifier.use(requireTeam);
@@ -45,42 +48,46 @@ caseVerifier.get('/05/audio', (req, res) => {
   res.send(wav);
 });
 
-caseVerifier.get('/:stage', (req, res) => {
+caseVerifier.get('/:stage', async (req, res) => {
   if (!/^[1-6]$/.test(req.params.stage)) return res.status(404).json({ error: 'Challenge not found.' });
   const index = Number(req.params.stage) - 1;
   if (index > req.team.solved) return res.status(403).json({ solved: req.team.solved });
-  if (!req.team.solved && req.team.started_at === null) {
-    return res.status(409).json({ error: 'Start Challenge 01 to begin your timer.' });
+  let team = req.team;
+  if (index === team.solved && team.started_at === null && readSolutions()) {
+    await req.teamStore.start(team.identity, Date.now());
+    team = await req.teamStore.find(team.identity);
   }
   const bit = revisionBit(index);
-  const counted = index < req.team.solved;
-  const archivedSolve = counted && Boolean(bit) && !(req.team.revision_mask & bit);
+  const counted = index < team.solved;
+  const archivedSolve = counted && Boolean(bit) && !(team.revision_mask & bit);
   const solution = counted && !archivedSolve ? readSolutions()?.[index] : null;
   res.json({
-    challenge: challenges[index], solved: req.team.solved, clock: teamClock(req.team),
-    archivedSolve,
+    challenge: challenges[index], solved: team.solved, clock: teamClock(team),
+    archivedSolve, score: challengeScore(team, index),
     review: solution ? { explanation: solution[1], sources: solution[2] } : null
   });
 });
 
 caseVerifier.post('/verify', async (req, res) => {
+  const receivedAt = Date.now();
   const { index, answer } = req.body ?? {};
   if (!Number.isInteger(index) || index < 0 || index >= challenges.length ||
-      typeof answer !== 'string' || answer.length > 100) {
+      typeof answer !== 'string' || !answer.trim() || answer.length > 100) {
     return res.status(400).json({ error: 'Invalid submission.' });
   }
   if (index > req.team.solved) return res.status(403).json({ error: 'Solve the previous challenge first.' });
-  if (!req.team.solved && req.team.started_at === null) {
-    return res.status(409).json({ error: 'Open Challenge 01 before submitting an answer.' });
+  if (index === req.team.solved && req.team.started_at === null) {
+    return res.status(409).json({ error: 'Open the challenge before submitting an answer.' });
   }
 
   const solution = readSolutions()?.[index];
   if (!solution) return res.status(503).json({ error: 'Challenge checking is temporarily unavailable.' });
   const [expected, explanation, sources] = solution;
   const normalized = answer.trim().toUpperCase().replace(/\s*\/\s*/g, '/').replace(/(\d),(?=\d{3}(?:\/|$))/g, '$1');
-  if (normalized !== expected) return res.json({ correct: false });
-
-  await req.teamStore.solve(req.team.identity, index, Date.now(), revisionBit(index));
-  const team = await req.teamStore.find(req.team.identity);
-  res.json({ correct: true, explanation, sources, solved: team.solved, clock: teamClock(team) });
+  const correct = normalized === expected;
+  const team = await recordAttempt(req.teamStore, req.team.identity, index, correct, receivedAt, revisionBit(index));
+  if (!team) return res.status(503).json({ error: 'Your team has another submission in flight. Try again.' });
+  const score = challengeScore(team, index);
+  if (!correct) return res.json({ correct, score });
+  res.json({ correct, score, explanation, sources, solved: team.solved, clock: teamClock(team) });
 });

@@ -53,6 +53,8 @@ span.stage{opacity:.62}
 .challenge-toolbar .stages { margin: 0; }
 .team-clock { color: var(--gold); font: 600 13px/1.5 Consolas, monospace; font-variant-numeric: tabular-nums; }
 .login-panel .team-clock { margin-top: 8px; }
+.challenge-score { color: var(--gold); font-size: 14px; line-height: 1.5; }
+.standings-solves { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
 .standings thead th:last-child { width: 133px; }
 .standings thead th:nth-child(3) { width: 20%; }
 .standings td:last-child { font-family: Consolas, monospace; }

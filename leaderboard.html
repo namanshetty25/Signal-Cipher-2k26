@@ -19,10 +19,15 @@
     <section class="panel" aria-labelledby="leaderboard-title">
       <p class="eyebrow">SIGNAL CIPHER STANDINGS</p>
       <h1 id="leaderboard-title" class="page-title">Leaderboard</h1>
-      <p id="ranking-note">Teams rank by challenges solved. Ties go to the team that reached that score faster. The clock starts at Challenge 01 and keeps running between visits.</p>
+      <p id="ranking-note">Teams rank by points, then by challenges solved, then by the shortest time to their latest solve.</p>
+      <details>
+        <summary>How scoring works</summary>
+        <p>The timer starts at registration and keeps running between visits. Each challenge is timed from the previous correct answer, or from registration for Challenge 01.</p>
+        <p>Lose 2% of the challenge maximum per full minute (up to 40%) and 5% per incorrect answer (up to 30%). A correct answer earns at least 30%. Earlier solves without scoring records receive that same 30% credit.</p>
+      </details>
       <p role="status" id="leaderboard-status">Loading team standings…</p>
       <table class="standings" id="standings" aria-describedby="ranking-note" hidden>
-        <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Solved</th><th scope="col">Time to score</th></tr></thead>
+        <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Score</th><th scope="col">Time to score</th></tr></thead>
         <tbody></tbody>
       </table>
     </section>

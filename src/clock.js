@@ -11,7 +11,7 @@ export function showTeamClock(element, clock, solved) {
   clearInterval(interval);
   element.hidden = false;
   if (!clock) {
-    element.textContent = solved ? 'This run started before timing was enabled.' : 'Timer starts when you open Challenge 01.';
+    element.textContent = solved === 6 ? 'This run finished before timing was enabled.' : 'Your existing team timer starts when you open your next challenge.';
     return;
   }
   const receivedAt = performance.now();

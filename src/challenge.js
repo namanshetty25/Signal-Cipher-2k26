@@ -1,5 +1,5 @@
 import { $, request, route, number } from './site.js';
-import { showTeamClock } from './clock.js';
+import { formatDuration, showTeamClock } from './clock.js';
 
 const stage = Number(location.pathname.split('/').filter(Boolean).at(-1));
 const status = $('#page-status');
@@ -37,12 +37,25 @@ function renderSolution(review, saved) {
   next.hidden = false;
 }
 
+function renderScore(score) {
+  const label = $('#challenge-score');
+  if (score.legacy) {
+    label.textContent = score.points + ' / ' + score.max + ' pts · Credit for an earlier solve';
+  } else if (score.points !== null) {
+    label.textContent = score.points + ' / ' + score.max + ' pts · ' +
+      score.attempts + (score.attempts === 1 ? ' attempt' : ' attempts') + ' · ' +
+      formatDuration(score.elapsedMs) + ' · Time −' + score.timePenalty + '% · Attempts −' +
+      score.attemptPenalty + '% · Submitted ' + new Date(score.submittedAt).toLocaleString();
+  } else {
+    label.textContent = score.max + ' pts available · ' + score.attempts + ' incorrect submissions';
+  }
+}
+
 async function loadStage() {
   if (!Number.isInteger(stage) || stage < 1 || stage > 6) {
     status.textContent = 'Select a challenge from the index.';
     return;
   }
-  if (stage === 1) await request('/api/cases/start', {});
   const { status: code, ok, data } = await request('/api/cases/' + stage);
   if (code === 401 || code === 403) {
     const next = $('#continue');
@@ -59,7 +72,7 @@ async function loadStage() {
     return;
   }
   if (!ok) throw new Error('Could not load case');
-  const { challenge, solved, review, clock, archivedSolve } = data;
+  const { challenge, solved, review, clock, archivedSolve, score } = data;
   document.title = challenge.title + ' | Signal Cipher';
   $('#category').textContent = 'CHALLENGE ' + number(stage) + ' / ' + challenge.field;
   $('#case-title').textContent = challenge.title;
@@ -80,6 +93,7 @@ async function loadStage() {
   }
   renderStages(solved);
   showTeamClock($('#team-clock'), clock, solved);
+  renderScore(score);
   $('#challenge').hidden = false;
   status.hidden = true;
   if (review) renderSolution(review, true);
@@ -94,10 +108,14 @@ $('#answer-form').addEventListener('submit', async event => {
   try {
     const { ok, data } = await request('/api/cases/verify', { index: stage - 1, answer: $('#answer').value });
     if (!ok) $('#result').textContent = data.error;
-    else if (!data.correct) $('#result').textContent = 'Check the evidence and try again. A hint is available above.';
+    else if (!data.correct) {
+      renderScore(data.score);
+      $('#result').textContent = 'Check the evidence and try again. A hint is available above.';
+    }
     else {
       renderStages(data.solved);
       showTeamClock($('#team-clock'), data.clock, data.solved);
+      renderScore(data.score);
       renderSolution(data, false);
       $('#next').focus();
     }

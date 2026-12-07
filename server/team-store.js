@@ -31,6 +31,7 @@ function teamDb() {
     if (!columns.has('last_solved_at')) database.exec('ALTER TABLE teams ADD COLUMN last_solved_at INTEGER');
     if (!columns.has('primary_email')) database.exec('ALTER TABLE teams ADD COLUMN primary_email TEXT');
     if (!columns.has('revision_mask')) database.exec('ALTER TABLE teams ADD COLUMN revision_mask INTEGER NOT NULL DEFAULT 0');
+    if (!columns.has('score_state')) database.exec('ALTER TABLE teams ADD COLUMN score_state TEXT');
     database.exec('CREATE UNIQUE INDEX IF NOT EXISTS event_team_email ON teams (primary_email)');
     database.exec('COMMIT');
   } catch (error) {
@@ -55,29 +56,26 @@ const sqliteStore = {
   findByEmail: email => teamDb().prepare('SELECT * FROM teams WHERE primary_email = ?').get(email),
   create(identity, name, hash, email) {
     return teamDb().prepare(
-      'INSERT OR IGNORE INTO teams (identity, name, password_hash, primary_email) VALUES (?, ?, ?, ?)'
-    ).run(identity, name, hash, email).changes === 1;
+      'INSERT OR IGNORE INTO teams (identity, name, password_hash, primary_email, started_at) VALUES (?, ?, ?, ?, ?)'
+    ).run(identity, name, hash, email, Date.now()).changes === 1;
   },
   addEmail(identity, email) {
     return teamDb().prepare('UPDATE OR IGNORE teams SET primary_email = ? WHERE identity = ? AND primary_email IS NULL')
       .run(email, identity).changes === 1;
   },
   start(identity, now) {
-    teamDb().prepare('UPDATE teams SET started_at = ? WHERE identity = ? AND started_at IS NULL AND solved = 0')
-      .run(now, identity);
+    teamDb().prepare('UPDATE teams SET started_at = ? WHERE identity = ? AND started_at IS NULL AND solved < ?')
+      .run(now, identity, challenges.length);
   },
-  solve(identity, index, now, bit) {
-    teamDb().prepare(`
-      UPDATE teams SET
-        solved = MAX(solved, ?),
-        last_solved_at = CASE WHEN solved = ? THEN MAX(started_at, COALESCE(last_solved_at, started_at), ?)
-          ELSE last_solved_at END,
-        revision_mask = revision_mask | ?
-      WHERE identity = ? AND solved >= ? AND (solved = ? OR ? <> 0)
-    `).run(index + 1, index, now, bit, identity, index, index, bit);
+  updateScore(team, changes) {
+    return teamDb().prepare(`
+      UPDATE teams SET score_state = ?, solved = ?, last_solved_at = ?, revision_mask = ?
+      WHERE identity = ? AND solved = ? AND score_state IS ?
+    `).run(changes.score_state, changes.solved, changes.last_solved_at, changes.revision_mask,
+      team.identity, team.solved, team.score_state ?? null).changes === 1;
   },
   standings() {
-    return teamDb().prepare('SELECT id AS _id, identity, name, solved, started_at, last_solved_at FROM teams').all();
+    return teamDb().prepare('SELECT id AS _id, identity, name, solved, started_at, last_solved_at, score_state FROM teams').all();
   }
 };
 

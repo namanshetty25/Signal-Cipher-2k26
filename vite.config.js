@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { defineConfig } from 'vite';
 import { createApi } from './server/api.js';
 import { challenges } from './server/challenges.js';
+import { challengePoints } from './server/scoring.js';
 
 function mountSite(server) {
   server.middlewares.use(createApi());
@@ -25,7 +26,7 @@ function renderCatalog(html) {
       <span class="cardtop"><span>${stage} / ${escape(field)}</span><span aria-hidden="true">${index === 0 ? '↗' : '–'}</span></span>
       <strong>${escape(title)}</strong>
       <span class="summary">${escape(summary)}</span>
-      <span class="difficulty"><span>${escape(level)}</span> · <span class="card-status">${index === 0 ? 'Sign in to start' : 'Locked'}</span></span>
+      <span class="difficulty"><span>${escape(level)}</span> · ${challengePoints[index]} pts · <span class="card-status">${index === 0 ? 'Sign in to start' : 'Locked'}</span></span>
     ${closing}`;
   });
   return html.replace('<!-- challenge-catalog -->', cards.join('\n'));
