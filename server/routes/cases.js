@@ -8,8 +8,8 @@ import { readSolutions } from '../solutions.js';
 import { createToneCapture } from '../tone-capture.js';
 import { challengePoints, challengeScore, recordAttempt } from '../scoring.js';
 
-const revisedCases = new Set([0, 2, 4, 5]);
-const revisionBit = index => revisedCases.has(index) ? 1 << index : 0;
+// New revision bits keep earlier test solves from revealing this edition's answers.
+const revisionBit = index => 1 << (index + 6);
 
 export const caseVerifier = express.Router();
 
@@ -27,18 +27,19 @@ caseVerifier.post('/start', async (req, res) => {
   res.json({ success: true });
 });
 
-caseVerifier.get('/01/photo', (req, res) => {
+caseVerifier.get('/02/photo', (req, res) => {
+  if (req.team.solved < 1) return res.status(403).end();
   res.sendFile(fileURLToPath(new URL('../case-01.png', import.meta.url)));
 });
 
-caseVerifier.get('/04/photo', (req, res) => {
-  if (req.team.solved < 3) return res.status(403).end();
+caseVerifier.get('/06/photo', (req, res) => {
+  if (req.team.solved < 5) return res.status(403).end();
   res.sendFile(fileURLToPath(new URL('../case-04.jpg', import.meta.url)));
 });
 
-caseVerifier.get('/05/audio', (req, res) => {
-  if (req.team.solved < 4) return res.status(403).end();
-  const solution = readSolutions()?.[4];
+caseVerifier.get('/04/audio', (req, res) => {
+  if (req.team.solved < 3) return res.status(403).end();
+  const solution = readSolutions()?.[3];
   if (!solution) return res.status(503).json({ error: 'The tone capture is temporarily unavailable.' });
   const wav = createToneCapture(solution[0]);
   res.type('audio/wav').set('Accept-Ranges', 'bytes');
@@ -92,7 +93,7 @@ caseVerifier.post('/verify', async (req, res) => {
   if (!solution) return res.status(503).json({ error: 'Challenge checking is temporarily unavailable.' });
   const [expected, explanation, sources] = solution;
   const normalized = payload.toUpperCase().replace(/\s*\/\s*/g, '/').replace(/(\d),(?=\d{3}(?:\/|$))/g, '$1');
-  const correct = (index === 0 ? payload : normalized) === expected;
+  const correct = index === 0 ? payload === expected : normalized === expected.toUpperCase();
   const team = await recordAttempt(req.teamStore, req.team.identity, index, correct, receivedAt, revisionBit(index));
   if (!team) return res.status(503).json({ error: 'Your team has another submission in flight. Try again.' });
   const score = challengeScore(team, index);
