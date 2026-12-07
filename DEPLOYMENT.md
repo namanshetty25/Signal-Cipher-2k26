@@ -13,7 +13,7 @@ The existing Signal Cipher project is connected to the GitHub repository. Pushes
 
 Atlas stores team names, primary email addresses, bcrypt password hashes, challenge progress and timer records. The browser receives a signed HttpOnly session cookie, with Secure enabled on Vercel. Public standings expose team labels, solve counts and times. Answer checking runs on the server, and explanations are available to teams after the corresponding challenge is solved.
 
-The organizer dashboard is available at `/admin`. Set `EESA_ADMIN_PASSWORD_HASH` as a Vercel Secret containing the bcrypt hash of a separate organizer passphrase. Rotating the hash invalidates existing organizer sessions after redeployment.
+The organizer dashboard is available at `/admin`. Set `EESA_ADMIN_PASSWORD_HASH` as a Vercel Secret containing the base64-encoded bcrypt hash of a separate organizer passphrase. Rotating the hash invalidates existing organizer sessions after redeployment.
 
 Password registration records the primary email as entered. It does not verify mailbox ownership or provide password-reset email. Google verifies the email address for Google sign-in. Keep the organizer answer file and Vercel secrets accessible only to event staff. If an answer key was previously published, replace those answers before a live competition.
 

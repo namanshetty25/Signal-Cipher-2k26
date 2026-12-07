@@ -11,12 +11,17 @@ export const admin = express.Router();
 const adminCookie = 'signal_admin';
 const adminCookieOptions = req => ({ ...cookieOptions(req), path: '/api/admin', sameSite: 'strict' });
 
+function organizerHash() {
+  const encoded = process.env.EESA_ADMIN_PASSWORD_HASH?.trim();
+  return encoded ? Buffer.from(encoded, 'base64').toString('utf8') : null;
+}
+
 function signingKey(hash) {
   return createHmac('sha256', sessionKey()).update('eesa-organizer:' + hash).digest();
 }
 
 admin.post('/login', createSignInLimiter(), async (req, res) => {
-  const hash = process.env.EESA_ADMIN_PASSWORD_HASH;
+  const hash = organizerHash();
   if (!hash) return res.status(503).json({ error: 'Organizer sign-in is unavailable.' });
   const passphrase = req.body?.passphrase;
   if (typeof passphrase !== 'string' || Buffer.byteLength(passphrase) > 72 ||
@@ -35,7 +40,7 @@ admin.post('/logout', (req, res) => {
 
 admin.use((req, res, next) => {
   const token = readCookie(req, adminCookie);
-  const hash = process.env.EESA_ADMIN_PASSWORD_HASH;
+  const hash = organizerHash();
   if (!hash || !token) return res.status(401).json({ error: 'Organizer sign-in required.' });
   try {
     jwt.verify(token, signingKey(hash), { algorithms: ['HS256'], audience: adminCookie });
